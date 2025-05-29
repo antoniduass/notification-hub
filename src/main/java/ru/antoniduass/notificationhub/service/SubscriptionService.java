@@ -2,6 +2,8 @@ package ru.antoniduass.notificationhub.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.antoniduass.notificationhub.exception.UserAlreadyExistsException;
+import ru.antoniduass.notificationhub.exception.UserNotFoundException;
 import ru.antoniduass.notificationhub.model.UserSubscription;
 import ru.antoniduass.notificationhub.repository.UserSubscriptionRepository;
 
@@ -16,41 +18,45 @@ public class SubscriptionService {
     }
 
     @Transactional
-    public Optional<UserSubscription> getSubscriptionById(UserSubscription subscription) {
-        return repository.findById(subscription.getUserId());
+    public Optional<UserSubscription> getSubscriptionById(String userId) throws UserNotFoundException {
+        Optional<UserSubscription> result = repository.findById(userId);
+
+        if (!result.isPresent()) {
+            throw new UserNotFoundException("User with ID " + userId + " not found!");
+        }
+
+        return result;
     }
 
     @Transactional
-    public UserSubscription createSubscription(UserSubscription subscription) throws IllegalAccessException {
+    public UserSubscription createSubscription(UserSubscription subscription) throws UserAlreadyExistsException {
         validateSubscription(subscription);
 
         if (repository.existsById(subscription.getUserId())) {
-            throw new IllegalAccessException("This ID's already created!");
+            throw new UserAlreadyExistsException("This ID's already created!");
         }
 
         return repository.save(subscription);
     }
 
     @Transactional
-    public UserSubscription updateSubscription(UserSubscription subscription) throws IllegalAccessException {
+    public UserSubscription updateSubscription(UserSubscription subscription) throws UserNotFoundException {
         validateSubscription(subscription);
 
         if (!repository.existsById(subscription.getUserId())) {
-            throw new IllegalAccessException("This ID's not created yet! ");
+            throw new UserNotFoundException("User with ID " + subscription.getUserId() + " not found!");
         }
 
         return repository.save(subscription);
     }
 
     @Transactional
-    public void deleteSubscription(UserSubscription subscription) throws IllegalAccessException {
-        validateSubscription(subscription);
-
-        if (!repository.existsById(subscription.getUserId())) {
-            throw new IllegalAccessException("This ID's not created yet!");
-        }
-
-        repository.delete(subscription);
+    public void deleteSubscription(String userId) throws UserNotFoundException {
+        repository.findById(userId)
+                .ifPresentOrElse(
+                        subscription -> repository.delete(subscription),
+                        () -> { throw new UserNotFoundException("User with ID " + userId + " not found!"); }
+                );
     }
 
     private void validateSubscription(UserSubscription subscription) {
