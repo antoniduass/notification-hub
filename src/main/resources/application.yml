@@ -26,3 +26,7 @@ management:
     web:
       exposure:
         include: "*"
+
+notification:
+  telegram:
+    bot-token: 7921921593:AAELm9EEe_Nq2dWOP1sBH_AB4ZGZ8wDk1fs
