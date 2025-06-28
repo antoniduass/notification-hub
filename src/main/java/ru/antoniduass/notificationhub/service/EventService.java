@@ -1,15 +1,18 @@
 package ru.antoniduass.notificationhub.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.antoniduass.notificationhub.event.EventDTO;
+import ru.antoniduass.notificationhub.service.notification.NotificationRouter;
 
 @Service
 public class EventService {
-    private static final Logger log = LoggerFactory.getLogger(EventService.class);
+    private final NotificationRouter notificationRouter;
+
+    public EventService(NotificationRouter notificationRouter) {
+        this.notificationRouter = notificationRouter;
+    }
 
     public void handleEvent(EventDTO eventDTO) {
-        log.info("Registered event: {}", eventDTO);
+        notificationRouter.route(eventDTO);
     }
 }
