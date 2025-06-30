@@ -9,7 +9,7 @@ import org.telegram.telegrambots.meta.bots.AbsSender;
 
 @Configuration
 public class TelegramConfig {
-    @Value("${telegram.bot.token}")
+    @Value("${notification.telegram.bot-token}")
     private String botToken;
 
     @Bean

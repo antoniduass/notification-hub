@@ -6,6 +6,7 @@ import ru.antoniduass.notificationhub.model.UserSubscription;
 import ru.antoniduass.notificationhub.service.SubscriptionService;
 
 @RestController
+@RequestMapping("/api/subscriptions")
 public class SubscriptionController {
     private final SubscriptionService service;
 
@@ -26,7 +27,7 @@ public class SubscriptionController {
         return ResponseEntity.status(201).body(created);
     }
 
-    @PutMapping("/userId")
+    @PutMapping("/{userId}")
     public ResponseEntity<UserSubscription> updateSubscription(
             @PathVariable String userId,
             @RequestBody UserSubscription updated) {
@@ -35,7 +36,7 @@ public class SubscriptionController {
         return ResponseEntity.ok(service.updateSubscription(updated));
     }
 
-    @DeleteMapping("/userId")
+    @DeleteMapping("/{userId}")
     public ResponseEntity<UserSubscription> deleteSubscription(@PathVariable String userId) {
         service.deleteSubscription(userId);
         return ResponseEntity.noContent().build();
