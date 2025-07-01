@@ -6,22 +6,26 @@ import ru.antoniduass.notificationhub.exception.UserAlreadyExistsException;
 import ru.antoniduass.notificationhub.exception.UserNotFoundException;
 import ru.antoniduass.notificationhub.model.UserSubscription;
 import ru.antoniduass.notificationhub.repository.UserSubscriptionRepository;
+import ru.antoniduass.notificationhub.validation.SubscriptionValidator;
 
 import java.util.Optional;
 
 @Service
 public class SubscriptionService {
-    private UserSubscriptionRepository repository;
+    private final UserSubscriptionRepository repository;
 
-    public SubscriptionService(UserSubscriptionRepository repository) {
+    private final SubscriptionValidator validator;
+
+    public SubscriptionService(UserSubscriptionRepository repository, SubscriptionValidator validator) {
         this.repository = repository;
+        this.validator = validator;
     }
 
     @Transactional
     public Optional<UserSubscription> getSubscriptionById(String userId) throws UserNotFoundException {
         Optional<UserSubscription> result = repository.findById(userId);
 
-        if (!result.isPresent()) {
+        if (result.isEmpty()) {
             throw new UserNotFoundException("User with ID " + userId + " not found!");
         }
 
@@ -30,7 +34,7 @@ public class SubscriptionService {
 
     @Transactional
     public UserSubscription createSubscription(UserSubscription subscription) throws UserAlreadyExistsException {
-        validateSubscription(subscription);
+        validator.validate(subscription);
 
         if (repository.existsById(subscription.getUserId())) {
             throw new UserAlreadyExistsException("This ID's already created!");
@@ -41,7 +45,7 @@ public class SubscriptionService {
 
     @Transactional
     public UserSubscription updateSubscription(UserSubscription subscription) throws UserNotFoundException {
-        validateSubscription(subscription);
+        validator.validate(subscription);
 
         if (!repository.existsById(subscription.getUserId())) {
             throw new UserNotFoundException("User with ID " + subscription.getUserId() + " not found!");
@@ -52,21 +56,10 @@ public class SubscriptionService {
 
     @Transactional
     public void deleteSubscription(String userId) throws UserNotFoundException {
-        repository.findById(userId)
-                .ifPresentOrElse(
-                        subscription -> repository.delete(subscription),
-                        () -> { throw new UserNotFoundException("User with ID " + userId + " not found!"); }
-                );
-    }
-
-    private void validateSubscription(UserSubscription subscription) {
-        if (subscription.getChannels() == null || subscription.getChannels().isEmpty()) {
-            throw new IllegalArgumentException("Channels to massage are not identified!");
+        if (!repository.existsById(userId)) {
+            throw new UserNotFoundException("User with ID " + userId + " not found!");
         }
 
-        if (subscription.getChannels().contains("email") && subscription.getEmail() == null) {
-            throw new IllegalArgumentException("Email has to be identified!");
-        }
-
+        repository.deleteById(userId);
     }
 }

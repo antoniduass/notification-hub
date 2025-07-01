@@ -50,14 +50,11 @@ public class NotificationRouter {
     }
 
     private String buildMessage(EventDTO eventDTO) {
-        switch (eventDTO.getEventType()) {
-            case "ORDER_CONFIRMED":
-                return formatOrderConfirmed(eventDTO.getPayload());
-            case "PAYMENT_FAILED":
-                return formatPaymentFailed(eventDTO.getPayload());
-            default:
-                return "New event: " + eventDTO.getEventType();
-        }
+        return switch (eventDTO.getEventType()) {
+            case "ORDER_CONFIRMED" -> formatOrderConfirmed(eventDTO.getPayload());
+            case "PAYMENT_FAILED" -> formatPaymentFailed(eventDTO.getPayload());
+            default -> "New event: " + eventDTO.getEventType();
+        };
     }
 
     private String formatOrderConfirmed(Map<String, Object> payload) {
