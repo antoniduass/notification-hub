@@ -37,6 +37,14 @@ public class NotificationRouter {
     private boolean shouldUseChannel(UserSubscription subscription, NotificationService service) {
         String channel = determineChannel(service.getClass());
 
+        if ("email".equals(channel) && (subscription.getEmail() == null || subscription.getEmail().isBlank())) {
+            return false;
+        }
+
+        if ("telegram".equals(channel) && (subscription.getTelegramId() == null || subscription.getTelegramId().isBlank())) {
+            return false;
+        }
+
         return subscription.getChannels().contains(channel);
     }
 
