@@ -3,15 +3,19 @@ server:
 
 spring:
   datasource:
-    url: jdbc:h2:mem:notifications
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
+    url: jdbc:postgresql://localhost:5432/notification_hub
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
 
   mail:
     host: mailhog
@@ -21,12 +25,18 @@ spring:
     protocol: smtp
     test-connection: false
 
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
 management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: health,info,metrics,prometheus
 
 notification:
   telegram:
-    bot-token: 7921921593:AAELm9EEe_Nq2dWOP1sBH_AB4ZGZ8wDk1fs
+    bot-token: ${TELEGRAM_BOT_TOKEN}

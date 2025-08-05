@@ -1,9 +1,6 @@
 package ru.antoniduass.notificationhub.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,6 +10,7 @@ import java.util.Set;
 
 @Data
 @Entity
+@Table(name = "user_subscription")
 public class UserSubscription {
     @Id
     @NotBlank(message = "UserID is mandatory")
@@ -25,6 +23,8 @@ public class UserSubscription {
     private String telegramId;
 
     @ElementCollection
+    @CollectionTable(name = "subscription_channels", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "channel")
     @NotNull
     @Size(min = 1, message = "Indicate one channel at least")
     private Set<String> channels;
